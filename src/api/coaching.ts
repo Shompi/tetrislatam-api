@@ -142,23 +142,12 @@ export const CoachingAPI = {
         body: JSON.stringify(data),
       });
 
-      if (response.status !== 201) {
-        const data = (await response
-          .json()
-          .catch(() => ({ message: "Unknown error" }))) as { message: string };
-
-        throw new APIError(
-          {
-            code: response.status,
-            api_message: data.message ?? "Unknown error",
-            path: Routes.Coach.create,
-            method: "POST",
-          },
-          "The API responded with an error.",
-        );
+      if (response.status === 200) {
+        return (await response.json()) as Promise<APICoach>;
+      } else {
+        console.error(response.body)
+        return null
       }
-
-      return (await response.json()) as Promise<APICoach>;
     },
     update: async (token: string, id: string, data: APICoachUpdateData) => {
       if (!token)
