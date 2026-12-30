@@ -41,7 +41,7 @@ export declare const TMLAPI: {
             getAll: () => Promise<import("./api/coaching.ts").APICoach[]>;
             get: (id: string) => Promise<import("./api/coaching.ts").APICoach>;
             getTickets: (coach_id: string) => Promise<import("./api/coaching.ts").APICoachingTicket[]>;
-            create: (token: string, data: import("./api/coaching.ts").APICoachCreationData) => Promise<import("./api/coaching.ts").APICoach>;
+            create: (token: string, data: import("./api/coaching.ts").APICoachCreationData) => Promise<import("./api/coaching.ts").APICoach | null>;
             update: (token: string, id: string, data: import("./api/coaching.ts").APICoachUpdateData) => Promise<import("./api/coaching.ts").APICoach>;
             delete: (token: string, id: string) => Promise<boolean>;
         };
@@ -54,11 +54,11 @@ export declare const TMLAPI: {
             }>;
         };
         tickets: {
-            get: (id: string) => Promise<import("./api/coaching.ts").APICoachingTicket>;
+            get: (messageId: string) => Promise<import("./api/coaching.ts").APICoachingTicket>;
             create: (token: string, data: import("./api/coaching.ts").APICoachingTicketCreationData) => Promise<import("./api/coaching.ts").APICoachingTicket>;
-            update: (token: string, id: string, data: import("./api/coaching.ts").APICoachingTicketPatchData) => Promise<import("./api/coaching.ts").APICoachingTicket>;
-            delete: (token: string, id: string) => Promise<import("./api/coaching.ts").APICoachingTicket>;
-            claim: (token: string, id: string, coach_id: string) => Promise<import("./api/coaching.ts").APICoachingTicket>;
+            update: (token: string, messageId: string, data: import("./api/coaching.ts").APICoachingTicketPatchData) => Promise<import("./api/coaching.ts").APICoachingTicket>;
+            delete: (token: string, messageId: string) => Promise<import("./api/coaching.ts").APICoachingTicket>;
+            claim: (token: string, messageId: string, coach_id: string) => Promise<import("./api/coaching.ts").APICoachingTicket>;
         };
     };
 };

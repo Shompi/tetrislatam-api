@@ -30,6 +30,31 @@ const Routes = {
         delete: (id) => `${API_URL}/coaching/tickets/${id}`,
     },
 };
+async function request(path, method = "GET", token, body) {
+    const headers = { "Content-Type": "application/json" };
+    if (token)
+        headers.Authorization = token;
+    const response = await fetch(path, {
+        method,
+        headers,
+        body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    if (!response.ok) {
+        const error = (await response.json().catch(() => ({})));
+        throw new APIError({
+            code: response.status,
+            api_message: error.message ?? "Unknown error",
+            path,
+            method,
+        }, "The API responded with an error.");
+    }
+    return (await response.json());
+}
+function required(value, name) {
+    if (!value)
+        throw new Error(`You must provide ${name} to this function.`);
+    return value;
+}
 export const CoachingAPI = {
     coaches: {
         getAll: async () => {
@@ -64,18 +89,13 @@ export const CoachingAPI = {
                 },
                 body: JSON.stringify(data),
             });
-            if (response.status !== 201) {
-                const data = (await response
-                    .json()
-                    .catch(() => ({ message: "Unknown error" })));
-                throw new APIError({
-                    code: response.status,
-                    api_message: data.message ?? "Unknown error",
-                    path: Routes.Coach.create,
-                    method: "POST",
-                }, "The API responded with an error.");
+            if (response.status === 200) {
+                return (await response.json());
             }
-            return (await response.json());
+            else {
+                console.error(response.body);
+                return null;
+            }
         },
         update: async (token, id, data) => {
             if (!token)
@@ -172,113 +192,10 @@ export const CoachingAPI = {
         },
     },
     tickets: {
-        get: async (id) => {
-            if (!id)
-                throw new Error("You must provide a ticket id to this function.");
-            const response = await fetch(Routes.Tickets.get(id), { method: "GET" });
-            return (await response.json());
-        },
-        create: async (token, data) => {
-            if (!token)
-                throw new Error("You must provide an authorization token to this function.");
-            const response = await fetch(Routes.Tickets.create, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: token,
-                },
-                body: JSON.stringify(data),
-            });
-            if (response.status !== 201) {
-                const data = (await response
-                    .json()
-                    .catch(() => ({ message: "Unknown error" })));
-                throw new APIError({
-                    code: response.status,
-                    api_message: data.message ?? "Unknown error",
-                    path: Routes.Tickets.create,
-                    method: "POST",
-                }, "The API responded with an error.");
-            }
-            return (await response.json());
-        },
-        update: async (token, id, data) => {
-            if (!token)
-                throw new Error("You must provide an authorization token to this function.");
-            if (!id)
-                throw new Error("You must provide a ticket id to this function.");
-            const response = await fetch(Routes.Tickets.update(id), {
-                method: "PATCH",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: token,
-                },
-                body: JSON.stringify(data),
-            });
-            if (response.status !== 200) {
-                const data = (await response
-                    .json()
-                    .catch(() => ({ message: "Unknown error" })));
-                throw new APIError({
-                    code: response.status,
-                    api_message: data.message ?? "Unknown error",
-                    path: Routes.Tickets.update(id),
-                    method: "PATCH",
-                }, "The API responded with an error.");
-            }
-            return (await response.json());
-        },
-        delete: async (token, id) => {
-            if (!token)
-                throw new Error("You must provide an authorization token to this function.");
-            if (!id)
-                throw new Error("You must provide a ticket id to this function.");
-            const response = await fetch(Routes.Tickets.delete(id), {
-                method: "DELETE",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: token,
-                },
-            });
-            if (response.status !== 200) {
-                const data = (await response
-                    .json()
-                    .catch(() => ({ message: "Unknown error" })));
-                throw new APIError({
-                    code: response.status,
-                    api_message: data.message ?? "Unknown error",
-                    path: Routes.Tickets.delete(id),
-                    method: "DELETE",
-                }, "The API responded with an error.");
-            }
-            return (await response.json());
-        },
-        claim: async (token, id, coach_id) => {
-            if (!token)
-                throw new Error("You must provide an authorization token to this function.");
-            if (!id)
-                throw new Error("You must provide a ticket id to this function.");
-            if (!coach_id)
-                throw new Error("You must provide a coach id to this function.");
-            const response = await fetch(Routes.Tickets.claim(id, coach_id), {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: token,
-                },
-            });
-            if (response.status !== 200) {
-                const data = (await response
-                    .json()
-                    .catch(() => ({ message: "Unknown error" })));
-                throw new APIError({
-                    code: response.status,
-                    api_message: data.message ?? "Unknown error",
-                    path: Routes.Tickets.claim(id, coach_id),
-                    method: "POST",
-                }, "The API responded with an error.");
-            }
-            return (await response.json());
-        },
+        get: async (messageId) => request(Routes.Tickets.get(required(messageId, "a message id"))),
+        create: async (token, data) => request(Routes.Tickets.create, "POST", required(token, "a token"), data),
+        update: async (token, messageId, data) => request(Routes.Tickets.update(required(messageId, "a message id")), "PATCH", required(token, "a token"), data),
+        delete: async (token, messageId) => request(Routes.Tickets.delete(required(messageId, "a message id")), "DELETE", required(token, "a token")),
+        claim: async (token, messageId, coach_id) => request(Routes.Tickets.claim(required(messageId, "a message id"), required(coach_id, "a coach id")), "POST", required(token, "a token")),
     },
 };

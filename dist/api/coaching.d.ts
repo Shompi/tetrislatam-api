@@ -40,20 +40,23 @@ export type APICoachingTicket = {
     is_claimed: boolean;
     is_deleted: boolean;
     created_at: string;
-    discord_channel: string | null;
-    discord_message: string | null;
+    discord_channel: string;
+    discord_message: string;
+    createdAt: string;
+    updatedAt: string;
 };
-export type APICoachingTicketCreationData = Partial<Omit<APICoachingTicket, "id">> & {
+type TicketEditableFields = Pick<APICoachingTicket, "ingame_name" | "preferred_games" | "target_skills" | "comment" | "discord_channel" | "discord_message">;
+export type APICoachingTicketCreationData = Partial<TicketEditableFields> & {
     student_id: string;
     ingame_name: string;
 };
-export type APICoachingTicketPatchData = Partial<Omit<APICoachingTicket, "id">>;
+export type APICoachingTicketPatchData = Partial<TicketEditableFields & Pick<APICoachingTicket, "is_open">>;
 export declare const CoachingAPI: {
     coaches: {
         getAll: () => Promise<APICoach[]>;
         get: (id: string) => Promise<APICoach>;
         getTickets: (coach_id: string) => Promise<APICoachingTicket[]>;
-        create: (token: string, data: APICoachCreationData) => Promise<APICoach>;
+        create: (token: string, data: APICoachCreationData) => Promise<APICoach | null>;
         update: (token: string, id: string, data: APICoachUpdateData) => Promise<APICoach>;
         /** This function will return either a boolean<true> result or throw an error. */
         delete: (token: string, id: string) => Promise<boolean>;
@@ -67,11 +70,12 @@ export declare const CoachingAPI: {
         }>;
     };
     tickets: {
-        get: (id: string) => Promise<APICoachingTicket>;
+        get: (messageId: string) => Promise<APICoachingTicket>;
         create: (token: string, data: APICoachingTicketCreationData) => Promise<APICoachingTicket>;
-        update: (token: string, id: string, data: APICoachingTicketPatchData) => Promise<APICoachingTicket>;
-        delete: (token: string, id: string) => Promise<APICoachingTicket>;
-        claim: (token: string, id: string, coach_id: string) => Promise<APICoachingTicket>;
+        update: (token: string, messageId: string, data: APICoachingTicketPatchData) => Promise<APICoachingTicket>;
+        delete: (token: string, messageId: string) => Promise<APICoachingTicket>;
+        claim: (token: string, messageId: string, coach_id: string) => Promise<APICoachingTicket>;
     };
 };
+export {};
 //# sourceMappingURL=coaching.d.ts.map
